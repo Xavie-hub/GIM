@@ -963,40 +963,14 @@ func _open_sequence(target) -> void:
 	puzzle_info.text = str(target.data.get("hint", "Follow the clue and operate the sequence."))
 	puzzle_display.text = "SEQUENCE  —  0 / %d" % Array(target.data.get("sequence", [])).size()
 	_clear_puzzle_buttons()
-	var is_generator := str(target.data.get("puzzle_id", target.stable_id)) == "underground_generator"
-	var color_names: Array[String] = ["AMBER", "RED", "BLUE", "EMERALD"]
-	var color_values: Array[Color] = [Color("c78c21"), Color("ad3542"), Color("3273a7"), Color("238257")]
-	var button_order: Array[int] = [1, 2, 3, 4]
-	if is_generator:
-		button_order.shuffle()
-	for position_index in range(4):
-		var button_id: int = button_order[position_index]
-		var button_text := "NODE %d" % button_id
-		if is_generator:
-			button_text = color_names[button_id - 1]
-		var button_position := Vector2((position_index % 2) * 205, (position_index / 2) * 70)
-		var button := _new_button(puzzle_buttons, button_text, button_position, Vector2(185, 52))
-		if is_generator:
-			_style_generator_color_button(button, color_values[button_id - 1])
-		button.pressed.connect(_on_sequence_button.bind(button_id))
+	var sequence_length := Array(target.data.get("sequence", [])).size()
+	for index in range(1, 5):
+		var button := _new_button(puzzle_buttons, "NODE %d" % index, Vector2(((index - 1) % 2) * 205, ((index - 1) / 2) * 70), Vector2(185, 52))
+		button.pressed.connect(_on_sequence_button.bind(index))
 	puzzle_layer.visible = true
 	if player != null:
 		player.set_movement_enabled(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
-func _style_generator_color_button(button: Button, color: Color) -> void:
-	var normal_style := StyleBoxFlat.new()
-	normal_style.bg_color = color
-	var hover_style := StyleBoxFlat.new()
-	hover_style.bg_color = color.lightened(0.14)
-	var pressed_style := StyleBoxFlat.new()
-	pressed_style.bg_color = color.darkened(0.14)
-	button.add_theme_stylebox_override("normal", normal_style)
-	button.add_theme_stylebox_override("hover", hover_style)
-	button.add_theme_stylebox_override("pressed", pressed_style)
-	button.add_theme_color_override("font_color", Color("f6f2e8"))
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", Color.WHITE)
 
 func _on_sequence_button(number: int) -> void:
 	if active_puzzle_target == null or not is_instance_valid(active_puzzle_target):
